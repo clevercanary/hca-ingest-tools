@@ -37,7 +37,7 @@ pytest-asyncio = "^0.23.0"
 pytest-xdist = "^3.8.0"
 black = "^23.0.0"
 mypy = "^1.0.0"
-ruff = "^0.1.0"
+ruff = ">=0.1,<0.18"
 
 [tool.poetry.scripts]
 hca-smart-sync = "hca_smart_sync.cli:main"

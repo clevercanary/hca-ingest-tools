@@ -31,7 +31,7 @@ natsort = "^8.4.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^7.4.0"
-pytest-cov = "^4.1.0"
+pytest-cov = ">=4.1,<8.0"
 pytest-mock = "^3.14.0"
 pytest-asyncio = "^0.23.0"
 pytest-xdist = "^3.8.0"

@@ -5,6 +5,13 @@
       "release-type": "python",
       "package-name": "hca-smart-sync",
       "changelog-path": "smart-sync/CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name.value=='hca-smart-sync')].version"
+        }
+      ],
       "include-component-in-tag": true,
       "changelog-sections": [
         { "type": "feat", "section": "Features" },

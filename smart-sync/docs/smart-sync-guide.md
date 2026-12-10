@@ -13,10 +13,10 @@ HCA S3 Sync is an S3 synchronization tool for uploading biological data (.h5ad f
 
 ## Installation
 
-### Install with pipx (Recommended)
+### Install with uv (Recommended)
 
 ```bash
-pipx install hca-smart-sync
+uv tool install hca-smart-sync
 ```
 
 ### Prerequisites

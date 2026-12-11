@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/clevercanary/hca-ingest-tools/compare/hca-smart-sync-v0.4.0...hca-smart-sync-v0.4.1) (2026-12-11)
+
+
+### Build System
+
+* **smart-sync:** migrate from Poetry to uv ([#67](https://github.com/clevercanary/hca-ingest-tools/issues/67)) ([855bd4e](https://github.com/clevercanary/hca-ingest-tools/commit/855bd4eb3644e91b13f5885e5f51120063683e47))
+
 ## [0.4.0](https://github.com/clevercanary/hca-ingest-tools/compare/hca-smart-sync-v0.3.0...hca-smart-sync-v0.4.0) (2025-12-01)
 
 

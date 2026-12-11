@@ -7,7 +7,7 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 100
-  - package-ecosystem: "pip"
+  - package-ecosystem: "uv"
     directory: "/smart-sync"
     schedule:
       interval: "monthly"

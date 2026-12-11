@@ -19,10 +19,10 @@ Intelligent S3 data synchronization for HCA Atlas source datasets and integrated
 
 ## Installation
 
-Install using pipx (recommended):
+Install as a command-line tool with [uv](https://docs.astral.sh/uv/) (recommended):
 
 ```bash
-pipx install hca-smart-sync
+uv tool install hca-smart-sync
 ```
 
 ## Quick Start

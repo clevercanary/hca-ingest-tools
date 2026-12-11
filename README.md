@@ -24,24 +24,25 @@ hca-ingest-tools/
 │   │       ├── manifest.py      # Manifest generation
 │   │       └── checksum.py      # Integrity verification
 │   ├── tests/                   # Test suite
-│   └── pyproject.toml           # Poetry configuration
+│   ├── pyproject.toml           # Project metadata and dependencies
+│   └── uv.lock                  # Locked dependencies (uv)
 └── README.md                    # This file
 ```
 
 ## Installation
 
-This project uses Poetry for dependency management. To install:
+This project uses [uv](https://docs.astral.sh/uv/) for dependency management. To install:
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/hca-ingest-tools.git
-cd hca-ingest-tools
+git clone https://github.com/clevercanary/hca-ingest-tools.git
+cd hca-ingest-tools/smart-sync
 
-# Install with Poetry
-poetry install
+# Install with uv (includes dev dependencies)
+uv sync
 
-# Or install globally with pipx (recommended for end users)
-pipx install hca-ingest-tools
+# Or install the CLI globally (recommended for end users)
+uv tool install hca-smart-sync
 ```
 
 ## Quick Start
@@ -140,7 +141,7 @@ See [smart-sync readme](/smart-sync/README.md) for additional information.
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes
 4. Add tests for new functionality
-5. Run the test suite (`poetry run pytest`)
+5. Run the test suite (`cd smart-sync && uv run pytest`)
 6. Commit your changes (`git commit -m 'Add amazing feature'`)
 7. Push to the branch (`git push origin feature/amazing-feature`)
 8. Open a Pull Request

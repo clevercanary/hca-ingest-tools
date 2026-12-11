@@ -23,22 +23,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - name: Set up uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: "0.13.14"
           python-version: ${{ matrix.python-version }}
-
-      - name: Install Poetry
-        run: pipx install poetry
+          enable-cache: true
 
       - name: Install dependencies (with dev)
         working-directory: smart-sync
-        run: poetry install --with dev
+        run: uv sync --locked
 
       - name: Lint (ruff)
         working-directory: smart-sync
-        run: poetry run ruff check src tests
+        run: uv run ruff check src tests
 
       - name: Run tests (pytest)
         working-directory: smart-sync
-        run: poetry run pytest -q
+        run: uv run pytest -q

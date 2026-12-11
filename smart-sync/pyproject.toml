@@ -38,7 +38,7 @@ Issues = "https://github.com/clevercanary/hca-ingest-tools/issues"
 
 [dependency-groups]
 dev = [
-  "pytest>=7.4.0,<8.0.0",
+  "pytest>=7.4.0,<10.0.0",
   "pytest-cov>=4.1.0,<5.0.0",
   "pytest-mock>=3.14.0,<4.0.0",
   "pytest-asyncio>=0.23.0,<0.24.0",

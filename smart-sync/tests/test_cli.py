@@ -386,6 +386,11 @@ class TestHelperFunctions:
         
         assert result == expected
     
+    def test_build_s3_path_latin_cells(self):
+        result = _build_s3_path("test-bucket", "latin-cells-v1", "source-datasets")
+
+        assert result == "s3://test-bucket/genetic-diversity/latin-cells-v1/source-datasets/"
+
     def test_build_s3_path_with_unknown_atlas(self):
         """Test S3 path building with unknown atlas."""
         atlas = "gut-v123"

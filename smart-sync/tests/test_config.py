@@ -1,8 +1,5 @@
 """Tests for HCA Ingest Tools configuration."""
 
-from pathlib import Path
-
-
 from hca_smart_sync.config import Config, AWSConfig, S3Config
 
 
@@ -16,7 +13,6 @@ class TestConfig:
         assert config.aws is not None
         assert config.s3 is not None
         assert config.manifest is not None
-        assert isinstance(config.config_dir, Path)
     
     def test_aws_config_defaults(self):
         """Test AWS configuration defaults."""

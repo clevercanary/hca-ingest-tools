@@ -1,7 +1,6 @@
 """Configuration management for HCA Ingest Tools."""
 
 import os
-from pathlib import Path
 from typing import Dict, Optional
 
 from pydantic import BaseModel, Field, ConfigDict
@@ -45,10 +44,6 @@ class Config(BaseSettings):
     # Tool Configuration
     verbose: bool = Field(default=False, description="Enable verbose logging")
     dry_run: bool = Field(default=False, description="Perform dry run without actual uploads")
-    config_dir: Path = Field(
-        default_factory=lambda: Path.home() / ".config" / "hca-ingest-tools",
-        description="Configuration directory"
-    )
     
     model_config = ConfigDict(
         env_prefix="HCA_",
@@ -78,10 +73,6 @@ class Config(BaseSettings):
             verbose=os.getenv("HCA_VERBOSE", "false").lower() == "true",
             dry_run=os.getenv("HCA_DRY_RUN", "false").lower() == "true",
         )
-    
-    def ensure_config_dir(self) -> None:
-        """Ensure configuration directory exists."""
-        self.config_dir.mkdir(parents=True, exist_ok=True)
     
     def get_aws_session_kwargs(self) -> Dict[str, str]:
         """Get AWS session kwargs for boto3."""

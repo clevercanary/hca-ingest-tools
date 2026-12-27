@@ -244,11 +244,12 @@ No AWS profile of that name is on this computer. Check the name you gave with `-
 
 ### `S3 access validation failed. Cannot proceed with sync.`
 
-Your credentials could not list the atlas folder. Check these in order:
+`hca-smart-sync` could not list the atlas folder or read the bucket's region. Check these in order:
 
 1. **The profile.** `hca-smart-sync config show` shows the saved profile. Pass another with `--profile`.
 2. **The keys.** `aws sts get-caller-identity --profile my-profile` prints your AWS user and account number when the keys work. Do not paste that output into a public issue.
 3. **The atlas.** Your keys work only for the atlases that the HCA Atlas Tracker admin created them for.
+4. **The connection.** The same message appears when your computer cannot reach AWS.
 
 ### `No .h5ad files found in directory`
 
@@ -259,3 +260,5 @@ Your credentials could not list the atlas folder. Check these in order:
 ### An upload stopped partway
 
 Run the command again without `--force`. `hca-smart-sync` skips each file that the bucket already holds complete, and uploads the rest. With `--force`, the command uploads every file again.
+
+One case differs. When every file uploaded and the manifest did not, the command prints `Sync failed: Failed to upload manifest`. A second run then finds no file to upload, and uploads no manifest. Only `--force`, which uploads every file again, uploads a new manifest.

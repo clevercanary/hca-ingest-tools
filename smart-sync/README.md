@@ -4,7 +4,7 @@ S3 data synchronization for HCA Atlas source datasets and integrated objects.
 
 ## Features
 
-- **Synchronization** - Uploads only new and changed files, compared by SHA256 checksum and file size
+- **Synchronization** - Uploads only new and changed files
 - **SHA256 checksums** - Stores each file's checksum with the uploaded file
 - **Manifest generation** - Automatic upload manifests
 - **Progress tracking** - Real-time upload progress
@@ -14,9 +14,9 @@ S3 data synchronization for HCA Atlas source datasets and integrated objects.
 ## Requirements
 
 - Python 3.10+
-- The [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). `hca-smart-sync` stops without it, even when s5cmd is installed.
+- The [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 - AWS access keys for the upload bucket. Ask the HCA Atlas Tracker admin for them. [Where files go, and what your credentials allow](#where-files-go-and-what-your-credentials-allow) describes what the keys allow.
-- Optional: [s5cmd](https://github.com/peak/s5cmd). `hca-smart-sync` uploads with s5cmd when it is installed, and recommends s5cmd for faster uploads.
+- Optional: [s5cmd](https://github.com/peak/s5cmd). `hca-smart-sync` uploads with s5cmd when it is installed, and recommends s5cmd for faster uploads. The AWS CLI is required with or without s5cmd.
 
 ## Installation
 
@@ -62,14 +62,14 @@ uv tool upgrade hca-smart-sync
 
 `uvx hca-smart-sync@latest` runs the newest release each time, so you do not need to upgrade.
 
-If `hca-smart-sync` still reports `Unknown atlas` after you upgrade, no release contains that atlas yet. Open an issue at https://github.com/clevercanary/hca-ingest-tools/issues.
-
 ## Quick Start
 
 ### 1. Configure your AWS credentials
 
+Save your access keys in an AWS profile named `hca-tracker-upload`. The examples in this document use that name.
+
 ```bash
-aws configure --profile my-profile
+aws configure --profile hca-tracker-upload
 # Enter at the prompts:
 #   AWS Access Key ID
 #   AWS Secret Access Key
@@ -84,10 +84,10 @@ aws configure --profile my-profile
 cd /path/to/your/h5ad/files
 
 # Preview the upload
-hca-smart-sync sync gut-v1 source-datasets --profile my-profile --dry-run
+hca-smart-sync sync gut-v1 source-datasets --profile hca-tracker-upload --dry-run
 
 # Upload
-hca-smart-sync sync gut-v1 source-datasets --profile my-profile
+hca-smart-sync sync gut-v1 source-datasets --profile hca-tracker-upload
 ```
 
 ### 3. Save your defaults (optional)
@@ -124,7 +124,7 @@ hca-smart-sync sync [ATLAS] FILE_TYPE [OPTIONS]
 
 ```bash
 # Sync integrated objects for immune atlas
-hca-smart-sync sync immune-v1 integrated-objects --profile my-profile
+hca-smart-sync sync immune-v1 integrated-objects --profile hca-tracker-upload
 
 # File type only (uses the atlas and profile in the settings file)
 hca-smart-sync sync source-datasets
@@ -141,7 +141,7 @@ hca-smart-sync sync gut-v1 source-datasets --environment dev
 Save a default AWS profile and a default atlas in the settings file. The command asks for each one and shows the current value. Press Enter to keep the current value.
 
 ```
-AWS Profile [current: my-profile]:
+AWS Profile [current: hca-tracker-upload]:
 Default Atlas [current: gut-v1]: immune-v1
 ```
 
@@ -154,11 +154,11 @@ Show the settings file's path and the saved profile and atlas.
 `hca-smart-sync config init` writes the settings file at `~/.hca-smart-sync/config.yaml`:
 
 ```yaml
-profile: my-profile
+profile: hca-tracker-upload
 atlas: gut-v1
 ```
 
-`hca-smart-sync sync` uses a value from the settings file only when the command line does not give that value. With the file above, `hca-smart-sync sync immune-v1 source-datasets --profile other-profile` uploads to `immune-v1` with `other-profile`, and `hca-smart-sync sync source-datasets` uploads to `gut-v1` with `my-profile`.
+`hca-smart-sync sync` uses a value from the settings file only when the command line does not give that value. With the file above, `hca-smart-sync sync immune-v1 source-datasets --profile other-profile` uploads to `immune-v1` with `other-profile`, and `hca-smart-sync sync source-datasets` uploads to `gut-v1` with `hca-tracker-upload`.
 
 ### Getting Help
 
@@ -247,7 +247,7 @@ No AWS profile of that name is on this computer. Check the name you gave with `-
 `hca-smart-sync` could not list the atlas folder or read the bucket's region. Check these in order:
 
 1. **The profile.** `hca-smart-sync config show` shows the saved profile. Pass another with `--profile`.
-2. **The keys.** `aws sts get-caller-identity --profile my-profile` prints your AWS user and account number when the keys work. Do not paste that output into a public issue.
+2. **The keys.** `aws sts get-caller-identity --profile hca-tracker-upload` prints your AWS user and account number when the keys work. Do not paste that output into a public issue.
 3. **The atlas.** Your keys work only for the atlases that the HCA Atlas Tracker admin created them for.
 4. **The connection.** The same message appears when your computer cannot reach AWS.
 

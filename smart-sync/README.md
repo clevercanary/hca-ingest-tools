@@ -1,11 +1,11 @@
 # HCA Smart-Sync
 
-Intelligent S3 data synchronization for HCA Atlas source datasets and integrated objects.
+S3 data synchronization for HCA Atlas source datasets and integrated objects.
 
 ## Features
 
-- **Smart synchronization** - Only uploads files with changed checksums
-- **SHA256 verification** - Research-grade data integrity
+- **Synchronization** - Uploads only new and changed files, compared by SHA256 checksum and file size
+- **SHA256 checksums** - Stores each file's checksum with the uploaded file
 - **Manifest generation** - Automatic upload manifests
 - **Progress tracking** - Real-time upload progress
 - **Environment support** - Separate prod and dev buckets
@@ -14,77 +14,151 @@ Intelligent S3 data synchronization for HCA Atlas source datasets and integrated
 ## Requirements
 
 - Python 3.10+
-- AWS CLI configured with appropriate profiles
-- S3 access to HCA Atlas buckets
+- The [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). `hca-smart-sync` stops without it, even when s5cmd is installed.
+- AWS access keys for the upload bucket. Ask the HCA Atlas Tracker admin for them. [Where files go, and what your credentials allow](#where-files-go-and-what-your-credentials-allow) describes what the keys allow.
+- Optional: [s5cmd](https://github.com/peak/s5cmd). `hca-smart-sync` uploads with s5cmd when it is installed, and recommends s5cmd for faster uploads.
 
 ## Installation
 
-Install as a command-line tool with [uv](https://docs.astral.sh/uv/) (recommended):
+Install `hca-smart-sync` with [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html) or [uv](https://docs.astral.sh/uv/getting-started/installation/). Use whichever tool you prefer.
 
 ```bash
+# With pipx
+pipx ensurepath
+pipx install hca-smart-sync
+
+# With uv
+uv tool update-shell
 uv tool install hca-smart-sync
 ```
 
-## Quick Start
+`pipx ensurepath` and `uv tool update-shell` add the folder that holds the `hca-smart-sync` command to your shell's path. Run the one for your tool once, then restart the shell.
 
-### First Time Setup
-
-Configure default settings (optional but recommended):
+To run the newest release without installing it, use `uvx`, which comes with uv. In any command, write `uvx hca-smart-sync@latest` where you would write `hca-smart-sync`:
 
 ```bash
-hca-smart-sync config init
-# Enter your default AWS profile and atlas name
+uvx hca-smart-sync@latest sync gut-v1 source-datasets
 ```
 
-### Basic Usage
+## Upgrading
+
+Upgrade to the newest release before you upload to an atlas for the first time, and when `hca-smart-sync` reports `Unknown atlas` for an atlas that the HCA Atlas Tracker lists. Each release contains the list of atlases known when that release was made.
+
+Check which version you have:
 
 ```bash
-# Sync source datasets for gut atlas
-hca-smart-sync sync gut-v1 source-datasets --profile my-profile
+hca-smart-sync --version
+```
 
+Upgrade with the same tool you used to install:
+
+```bash
+# With pipx
+pipx upgrade hca-smart-sync
+
+# With uv
+uv tool upgrade hca-smart-sync
+```
+
+`uvx hca-smart-sync@latest` runs the newest release each time, so you do not need to upgrade.
+
+If `hca-smart-sync` still reports `Unknown atlas` after you upgrade, no release contains that atlas yet. Open an issue at https://github.com/clevercanary/hca-ingest-tools/issues.
+
+## Quick Start
+
+### 1. Configure your AWS credentials
+
+```bash
+aws configure --profile my-profile
+# Enter at the prompts:
+#   AWS Access Key ID
+#   AWS Secret Access Key
+#   Default region name: us-east-1
+#   Default output format: json
+```
+
+### 2. Upload
+
+```bash
+# Go to the folder that holds your .h5ad files
+cd /path/to/your/h5ad/files
+
+# Preview the upload
+hca-smart-sync sync gut-v1 source-datasets --profile my-profile --dry-run
+
+# Upload
+hca-smart-sync sync gut-v1 source-datasets --profile my-profile
+```
+
+### 3. Save your defaults (optional)
+
+```bash
+# Save an AWS profile and an atlas in the settings file
+hca-smart-sync config init
+
+# Then a command can leave out the profile and the atlas
+hca-smart-sync sync source-datasets
+```
+
+## Commands
+
+### `hca-smart-sync sync`
+
+Upload the `.h5ad` files in a folder to an atlas. The command does not upload files in subfolders.
+
+```bash
+hca-smart-sync sync [ATLAS] FILE_TYPE [OPTIONS]
+```
+
+- `ATLAS` - The atlas name with its version, such as `gut-v1` or `immune-v1`. Leave it out to use the atlas in your [settings file](#settings-file).
+- `FILE_TYPE` - `source-datasets` or `integrated-objects`. Always required. When you name an atlas, the file type comes second.
+
+| Option | What it does |
+| --- | --- |
+| `--profile NAME` | Use this AWS profile. The default is the profile in your settings file. When the settings file has no profile, the `AWS_PROFILE` environment variable or your default AWS profile applies. |
+| `--local-path PATH` | Scan this folder. The default is the current folder. |
+| `--dry-run` | Show the upload plan and upload nothing. |
+| `--force` | Upload every `.h5ad` file in the folder, including files that are unchanged in the bucket. |
+| `--environment [prod\|dev]` | Upload to the production bucket (the default) or to the dev bucket. |
+| `--verbose` | When a sync fails, also print the Python error trace. |
+
+```bash
 # Sync integrated objects for immune atlas
 hca-smart-sync sync immune-v1 integrated-objects --profile my-profile
 
-# Dry run to preview changes
-hca-smart-sync sync gut-v1 source-datasets --profile my-profile --dry-run
-```
-
-### Using Config Defaults
-
-Once you've configured defaults, you can omit the atlas:
-
-```bash
-# File type only (uses config for atlas and profile)
+# File type only (uses the atlas and profile in the settings file)
 hca-smart-sync sync source-datasets
 
-# Or integrated objects
-hca-smart-sync sync integrated-objects
+# Upload from a specific folder
+hca-smart-sync sync immune-v1 source-datasets --local-path /data/immune/batch1
 
-# Override config atlas, use config profile
-hca-smart-sync sync immune-v1 source-datasets
+# Upload to the dev bucket
+hca-smart-sync sync gut-v1 source-datasets --environment dev
 ```
 
-### Flexible Argument Order
+### `hca-smart-sync config init`
 
-The tool accepts arguments in two ways:
+Save a default AWS profile and a default atlas in the settings file. The command asks for each one and shows the current value. Press Enter to keep the current value.
 
-```bash
-# Atlas first, then file type
-hca-smart-sync sync gut-v1 source-datasets
-
-# File type first (uses config for atlas)
-hca-smart-sync sync source-datasets
+```
+AWS Profile [current: my-profile]:
+Default Atlas [current: gut-v1]: immune-v1
 ```
 
-**Note:** File type is always required - you must specify either `source-datasets` or `integrated-objects`.
+### `hca-smart-sync config show`
 
-### Available Options
+Show the settings file's path and the saved profile and atlas.
 
-- `--profile TEXT` - AWS profile to use (uses config default if not specified)
-- `--dry-run` - Preview changes without uploading
-- `--verbose` - Show detailed output
-- `--force` - Force upload even if file content is unchanged
-- `--local-path TEXT` - Custom local directory (defaults to current directory)
+### Settings file
+
+`hca-smart-sync config init` writes the settings file at `~/.hca-smart-sync/config.yaml`:
+
+```yaml
+profile: my-profile
+atlas: gut-v1
+```
+
+`hca-smart-sync sync` uses a value from the settings file only when the command line does not give that value. With the file above, `hca-smart-sync sync immune-v1 source-datasets --profile other-profile` uploads to `immune-v1` with `other-profile`, and `hca-smart-sync sync source-datasets` uploads to `gut-v1` with `my-profile`.
 
 ### Getting Help
 
@@ -98,3 +172,90 @@ hca-smart-sync sync --help
 # Show version
 hca-smart-sync --version
 ```
+
+## How an upload works
+
+`hca-smart-sync sync` prints each step as it runs:
+
+1. **Checks that the AWS CLI is installed.**
+2. **Checks that your credentials can list the atlas folder in the bucket.** The command stops when they cannot.
+3. **Chooses the upload tool:** s5cmd when it is installed, else the AWS CLI.
+4. **Scans the folder for `.h5ad` files** and calculates the SHA256 checksum of each one. The scan does not look in subfolders.
+5. **Compares each file with the bucket** and shows the upload plan: each file's name, size, checksum and the reason for the upload.
+   - `new`: the bucket has no file of that name.
+   - `changed`: the bucket has the file with another checksum or size, or with no stored checksum.
+   - `forced`: you passed `--force`.
+
+   The plan leaves out a file that the bucket holds with the same checksum and size. A dry run ends after the plan. Otherwise the command asks `Proceed with upload?`.
+6. **Writes a manifest into the scanned folder,** as `manifest-<date>-<time>.json`. A manifest is a JSON file that lists each planned file with its size and checksum.
+7. **Uploads each file,** and stores the file's checksum with it in the bucket as `source-sha256` metadata.
+8. **Uploads the manifest** to the atlas's `manifests/` folder, when at least one file was uploaded. The local copy of the manifest stays in your folder.
+
+## Where files go, and what your credentials allow
+
+`hca-smart-sync` uploads to the production bucket, `hca-atlas-tracker-data`, unless you pass `--environment dev`, which selects `hca-atlas-tracker-data-dev`. In each bucket, an atlas has three folders under the folder of its HCA Biological Network:
+
+```
+hca-atlas-tracker-data/
+└── <network>/
+    └── <atlas>/
+        ├── source-datasets/      # .h5ad files
+        ├── integrated-objects/   # .h5ad files
+        └── manifests/            # upload manifests (.json)
+```
+
+For example, `hca-smart-sync sync gut-v1 source-datasets` uploads to `s3://hca-atlas-tracker-data/gut/gut-v1/source-datasets/`.
+
+The HCA Atlas Tracker admin creates your AWS access keys for the atlases you upload to. Treat the keys like passwords. With them you can:
+
+- list the three folders of each of those atlases
+- upload and read `.h5ad` files directly in `source-datasets/` and `integrated-objects/`
+- upload and read `.json` manifests in `manifests/`
+
+Your keys do not allow an upload to another atlas, an upload of another file type, or an upload into a subfolder. To upload to another atlas, ask the HCA Atlas Tracker admin to add that atlas to your keys.
+
+## Troubleshooting
+
+### `Unknown atlas: <name>`
+
+Your release of `hca-smart-sync` does not list that atlas. Check the spelling and the version, such as `gut-v1`, then follow [Upgrading](#upgrading).
+
+### `Error: Atlas is required.`
+
+The command named no atlas, and the settings file has none. Name the atlas, or save a default:
+
+```bash
+hca-smart-sync sync gut-v1 source-datasets
+# or
+hca-smart-sync config init
+```
+
+### `Error: File type required`
+
+Name the file type in the command: `source-datasets` or `integrated-objects`.
+
+### `AWS CLI is required but not found on your system.`
+
+Install the AWS CLI, which [Requirements](#requirements) links to, then follow step 1 of [Quick Start](#quick-start).
+
+### `Sync failed: The config profile (<name>) could not be found`
+
+No AWS profile of that name is on this computer. Check the name you gave with `--profile` or saved in the settings file, or create the profile with `aws configure --profile <name>`.
+
+### `S3 access validation failed. Cannot proceed with sync.`
+
+Your credentials could not list the atlas folder. Check these in order:
+
+1. **The profile.** `hca-smart-sync config show` shows the saved profile. Pass another with `--profile`.
+2. **The keys.** `aws sts get-caller-identity --profile my-profile` prints your AWS user and account number when the keys work. Do not paste that output into a public issue.
+3. **The atlas.** Your keys work only for the atlases that the HCA Atlas Tracker admin created them for.
+
+### `No .h5ad files found in directory`
+
+- Check that you are in the folder that holds the files, or name the folder with `--local-path`.
+- Check that each file name ends in `.h5ad`.
+- Move files out of subfolders. `hca-smart-sync` scans only the folder itself.
+
+### An upload stopped partway
+
+Run the command again without `--force`. `hca-smart-sync` skips each file that the bucket already holds complete, and uploads the rest. With `--force`, the command uploads every file again.

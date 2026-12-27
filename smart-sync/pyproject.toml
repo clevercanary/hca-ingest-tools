@@ -1,7 +1,7 @@
 [project]
 name = "hca-smart-sync"
 version = "0.4.0"
-description = "Intelligent S3 synchronization for HCA Atlas data"
+description = "S3 synchronization for HCA Atlas data"
 authors = [{ name = "HCA Team", email = "dave@clevercanary.com" }]
 readme = "README.md"
 license = "Apache-2.0"

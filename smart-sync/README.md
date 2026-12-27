@@ -34,6 +34,14 @@ uv tool install hca-smart-sync
 
 `pipx ensurepath` and `uv tool update-shell` add the folder that holds the `hca-smart-sync` command to your shell's path. Run the one for your tool once, then restart the shell.
 
+Check that the installation works:
+
+```bash
+hca-smart-sync --version
+```
+
+The command prints `hca-smart-sync` and the installed version number.
+
 To run the newest release without installing it, use `uvx`, which comes with uv. In any command, write `uvx hca-smart-sync@latest` where you would write `hca-smart-sync`:
 
 ```bash

@@ -118,7 +118,14 @@ cd ../integrated-objects
 hca-smart-sync sync integrated-objects
 ```
 
-`hca-smart-sync sync` shows the files it will upload and asks you to confirm. Run the same command again after you change a file, and the command uploads only the changed file.
+`hca-smart-sync sync` shows the files it will upload and asks you to confirm.
+
+To upload a corrected file, keep its file name:
+
+1. Copy the corrected file into the upload folder, over the earlier file of the same name.
+2. Run the same command again.
+
+`hca-smart-sync` treats a file with the same name as the same file. It uploads only the files whose content changed, and each upload becomes a new version of that file. If you rename a file, `hca-smart-sync` uploads it as a new file.
 
 ## Upgrading
 

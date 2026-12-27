@@ -1,4 +1,4 @@
-"""Smart sync engine for HCA data uploads."""
+"""Sync engine for HCA data uploads."""
 
 import os
 import shutil
@@ -17,7 +17,7 @@ from hca_smart_sync.manifest import ManifestGenerator
 
 
 class SmartSync:
-    """Smart synchronization engine for HCA data uploads."""
+    """Synchronization engine for HCA data uploads."""
     
     def __init__(self, config: Config, console: Optional[Console] = None):
         """Initialize the sync engine."""
@@ -51,7 +51,7 @@ class SmartSync:
         plan_only: bool = False
     ) -> Dict:
         """
-        Perform smart sync of .h5ad files to S3.
+        Sync .h5ad files to S3.
         
         Args:
             local_path: Local directory to scan

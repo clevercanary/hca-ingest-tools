@@ -22,7 +22,7 @@ import yaml
 # Create the Typer app instance with proper configuration
 app = typer.Typer(
     name="hca-smart-sync",
-    help="Intelligent S3 synchronization for HCA Atlas data",
+    help="S3 synchronization for HCA Atlas data",
     epilog="💡 Tip: Run 'hca-smart-sync sync --help' for detailed sync command options",
     add_completion=False,  # Disable shell completion for simplicity
 )
@@ -34,7 +34,7 @@ def main_callback(
     ctx: typer.Context,
     version: Annotated[bool, typer.Option("--version", help="Show version and exit")] = False,
 ) -> None:
-    """HCA Smart-Sync - Intelligent S3 synchronization for HCA Atlas data."""
+    """HCA Smart-Sync - S3 synchronization for HCA Atlas data."""
     # Handle version flag
     if version:
         typer.echo(f"hca-smart-sync {__version__}")

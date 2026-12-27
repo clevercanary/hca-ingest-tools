@@ -1,12 +1,12 @@
 # HCA Ingest Tools
 
-A collection of tools for ingesting biological data into the Human Cell Atlas (HCA) infrastructure, including smart synchronization, manifest generation, and submission workflows.
+A collection of tools for ingesting biological data into the Human Cell Atlas (HCA) infrastructure, including synchronization, manifest generation, and submission workflows.
 
 ## Overview
 
 This repository contains tools that help researchers submit biological data to HCA atlas projects:
 
-- **Smart-Sync**: Intelligent S3 synchronization with manifest generation and integrity verification
+- **Smart-Sync**: S3 synchronization with manifest generation and integrity verification
 - **Upload Helpers**: Batch upload utilities and progress tracking
 - **Submission Tools**: Workflow automation for data submission pipelines
 
@@ -15,7 +15,6 @@ This repository contains tools that help researchers submit biological data to H
 ```
 hca-ingest-tools/
 ├── smart-sync/
-│   ├── docs/                    # User documentation
 │   ├── src/
 │   │   └── hca_smart_sync/      # Main sync tool
 │   │       ├── config/          # Configuration management
@@ -31,7 +30,9 @@ hca-ingest-tools/
 
 ## Installation
 
-This project uses [uv](https://docs.astral.sh/uv/) for dependency management. To install:
+To install `hca-smart-sync`, set it up and upload files, follow [Getting Started](/smart-sync/README.md#getting-started) in the smart-sync README. To upgrade it, follow [Upgrading](/smart-sync/README.md#upgrading). That file also describes each command and option, and what to do when an upload fails.
+
+To work on the code, clone the repository and install its dependencies with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 # Clone the repository
@@ -40,31 +41,12 @@ cd hca-ingest-tools/smart-sync
 
 # Install with uv (includes dev dependencies)
 uv sync
-
-# Or install the CLI globally (recommended for end users)
-uv tool install hca-smart-sync
-```
-
-## Quick Start
-
-### Smart-Sync Usage
-
-```bash
-# Sync local data to S3 with manifest generation
-hca-smart-sync /path/to/local/data s3://bucket/bionetwork/atlas/source-datasets/
-
-# Preview changes without uploading
-hca-smart-sync --dry-run /path/to/local/data s3://bucket/bionetwork/atlas/source-datasets/
-
-# Upload with custom manifest metadata
-hca-smart-sync --metadata '{"study": "gut-atlas-v1", "submitter": "researcher@university.edu"}' \
-  /path/to/local/data s3://bucket/gut/gut-v1/source-datasets/
 ```
 
 ## Features
 
-### 🚀 Smart Synchronization
-- **Intelligent diffing** - Only uploads changed files
+### 🚀 Synchronization
+- **Diffing** - Only uploads changed files
 - **Integrity verification** - SHA256 checksums for all files
 - **Manifest generation** - Automatic submission metadata
 - **Progress tracking** - Real-time upload progress
@@ -81,28 +63,6 @@ hca-smart-sync --metadata '{"study": "gut-atlas-v1", "submitter": "researcher@un
 - **Atlas structure** - Understands bionetwork/atlas/folder hierarchy
 - **Metadata enrichment** - Biological context in manifests
 - **Validation integration** - Works with hca-validation-tools
-
-## Configuration
-
-### AWS Setup
-
-```bash
-# Configure AWS profile (if not already done)
-aws configure --profile your-profile-name
-
-# Set default profile for HCA tools
-export HCA_AWS_PROFILE=your-profile-name
-```
-
-### Tool Configuration
-
-```bash
-# Initialize configuration
-hca-smart-sync --init
-
-# Edit configuration file
-vim ~/.config/hca-ingest-tools/config.yaml
-```
 
 ## Integration with HCA Ecosystem
 
@@ -148,11 +108,11 @@ See [smart-sync readme](/smart-sync/README.md) for additional information.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
 
 ## Support
 
-- **Documentation**: [docs/](smart-sync/docs/)
+- **Documentation**: [smart-sync README](/smart-sync/README.md)
 - **Issues**: [GitHub Issues](https://github.com/clevercanary/hca-ingest-tools/issues)
 
 ## Related Projects

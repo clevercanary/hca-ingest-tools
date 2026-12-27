@@ -1,4 +1,4 @@
-"""HCA Smart Sync - Intelligent S3 synchronization for HCA Atlas data."""
+"""HCA Smart Sync - S3 synchronization for HCA Atlas data."""
 
 from importlib.metadata import PackageNotFoundError, version
 

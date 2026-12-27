@@ -30,7 +30,7 @@ hca-ingest-tools/
 
 ## Installation
 
-To install `hca-smart-sync`, follow [Installation](/smart-sync/README.md#installation) in the smart-sync README. To upgrade it, follow [Upgrading](/smart-sync/README.md#upgrading).
+To install `hca-smart-sync`, set it up and upload files, follow [Getting Started](/smart-sync/README.md#getting-started) in the smart-sync README. To upgrade it, follow [Upgrading](/smart-sync/README.md#upgrading). That file also describes each command and option, and what to do when an upload fails.
 
 To work on the code, clone the repository and install its dependencies with [uv](https://docs.astral.sh/uv/):
 
@@ -42,10 +42,6 @@ cd hca-ingest-tools/smart-sync
 # Install with uv (includes dev dependencies)
 uv sync
 ```
-
-## Quick Start
-
-To set up your AWS credentials and upload files, follow [Quick Start](/smart-sync/README.md#quick-start) in the smart-sync README. That file also describes each command and option, and what to do when an upload fails.
 
 ## Features
 

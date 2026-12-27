@@ -11,16 +11,48 @@ S3 data synchronization for HCA Atlas source datasets and integrated objects.
 - **Environment support** - Separate prod and dev buckets
 - **Dry run mode** - Preview changes before uploading
 
-## Requirements
+## Getting Started
 
-- Python 3.10+
-- The [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-- AWS access keys for the upload bucket. Ask the HCA Atlas Tracker admin for them. [Where files go, and what your credentials allow](#where-files-go-and-what-your-credentials-allow) describes what the keys allow.
-- Optional: [s5cmd](https://github.com/peak/s5cmd). `hca-smart-sync` uploads with s5cmd when it is installed, and recommends s5cmd for faster uploads. The AWS CLI is required with or without s5cmd.
+Follow these steps in order before your first upload.
 
-## Installation
+### 1. Install the AWS CLI
 
-Install `hca-smart-sync` with [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html) or [uv](https://docs.astral.sh/uv/getting-started/installation/). Use whichever tool you prefer.
+Follow the [AWS CLI install instructions](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). On a Mac with Homebrew, run `brew install awscli`. Then check the installation:
+
+```bash
+aws --version
+```
+
+Optional: also install [s5cmd](https://github.com/peak/s5cmd). On a Mac with Homebrew, run `brew install s5cmd`. `hca-smart-sync` uploads with s5cmd when it is installed, and recommends s5cmd for faster uploads. The AWS CLI is required with or without s5cmd.
+
+### 2. Get your AWS access keys
+
+Ask the HCA Atlas Tracker admin for an AWS Access Key ID and an AWS Secret Access Key. The admin creates keys that allow uploads to your atlases only. Treat the keys like passwords. [Where files go, and what your credentials allow](#where-files-go-and-what-your-credentials-allow) describes what the keys allow.
+
+### 3. Save the keys in an AWS profile
+
+Name the profile `hca-tracker-upload`. The examples in this document use that name.
+
+```bash
+aws configure --profile hca-tracker-upload
+# Enter at the prompts:
+#   AWS Access Key ID
+#   AWS Secret Access Key
+#   Default region name: us-east-1
+#   Default output format: json
+```
+
+Check that the profile works:
+
+```bash
+aws sts get-caller-identity --profile hca-tracker-upload
+```
+
+The command prints your AWS user and account number. Do not paste that output into a public issue.
+
+### 4. Install `hca-smart-sync`
+
+`hca-smart-sync` needs Python 3.10 or newer. Install it with [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html) or [uv](https://docs.astral.sh/uv/getting-started/installation/). Use whichever tool you prefer.
 
 ```bash
 # With pipx
@@ -34,7 +66,13 @@ uv tool install hca-smart-sync
 
 `pipx ensurepath` and `uv tool update-shell` add the folder that holds the `hca-smart-sync` command to your shell's path. Run the one for your tool once, then restart the shell.
 
-Check that the installation works:
+To run the newest release without installing it, use `uvx`, which comes with uv. In any command, write `uvx hca-smart-sync@latest` where you would write `hca-smart-sync`:
+
+```bash
+uvx hca-smart-sync@latest sync gut-v1 source-datasets
+```
+
+### 5. Check the installation
 
 ```bash
 hca-smart-sync --version
@@ -42,11 +80,45 @@ hca-smart-sync --version
 
 The command prints `hca-smart-sync` and the installed version number.
 
-To run the newest release without installing it, use `uvx`, which comes with uv. In any command, write `uvx hca-smart-sync@latest` where you would write `hca-smart-sync`:
+### 6. Save your default profile and atlas
 
 ```bash
-uvx hca-smart-sync@latest sync gut-v1 source-datasets
+hca-smart-sync config init
 ```
+
+Enter `hca-tracker-upload` as the AWS profile, and your atlas, such as `gut-v1`, as the default atlas. Then check the saved settings:
+
+```bash
+hca-smart-sync config show
+```
+
+### 7. Prepare your upload folders
+
+Put the `.h5ad` files of your source datasets in one folder, and the `.h5ad` files of your integrated objects in another. `hca-smart-sync` uploads only the files directly in a folder, so use no subfolders.
+
+```
+gut-v1/
+├── source-datasets/
+│   ├── johnson2020.h5ad
+│   └── smith2022.h5ad
+└── integrated-objects/
+    └── all-gut-cells.h5ad
+```
+
+### 8. Upload
+
+```bash
+# Source datasets
+cd gut-v1/source-datasets
+hca-smart-sync sync source-datasets --dry-run   # preview the upload
+hca-smart-sync sync source-datasets
+
+# Integrated objects
+cd ../integrated-objects
+hca-smart-sync sync integrated-objects
+```
+
+`hca-smart-sync sync` shows the files it will upload and asks you to confirm. Run the same command again after you change a file, and the command uploads only the changed file.
 
 ## Upgrading
 
@@ -69,44 +141,6 @@ uv tool upgrade hca-smart-sync
 ```
 
 `uvx hca-smart-sync@latest` runs the newest release each time, so you do not need to upgrade.
-
-## Quick Start
-
-### 1. Configure your AWS credentials
-
-Save your access keys in an AWS profile named `hca-tracker-upload`. The examples in this document use that name.
-
-```bash
-aws configure --profile hca-tracker-upload
-# Enter at the prompts:
-#   AWS Access Key ID
-#   AWS Secret Access Key
-#   Default region name: us-east-1
-#   Default output format: json
-```
-
-### 2. Upload
-
-```bash
-# Go to the folder that holds your .h5ad files
-cd /path/to/your/h5ad/files
-
-# Preview the upload
-hca-smart-sync sync gut-v1 source-datasets --profile hca-tracker-upload --dry-run
-
-# Upload
-hca-smart-sync sync gut-v1 source-datasets --profile hca-tracker-upload
-```
-
-### 3. Save your defaults (optional)
-
-```bash
-# Save an AWS profile and an atlas in the settings file
-hca-smart-sync config init
-
-# Then a command can leave out the profile and the atlas
-hca-smart-sync sync source-datasets
-```
 
 ## Commands
 
@@ -244,7 +278,7 @@ Name the file type in the command: `source-datasets` or `integrated-objects`.
 
 ### `AWS CLI is required but not found on your system.`
 
-Install the AWS CLI, which [Requirements](#requirements) links to, then follow step 1 of [Quick Start](#quick-start).
+Follow step 1 of [Getting Started](#getting-started).
 
 ### `Sync failed: The config profile (<name>) could not be found`
 
@@ -255,7 +289,7 @@ No AWS profile of that name is on this computer. Check the name you gave with `-
 `hca-smart-sync` could not list the atlas folder or read the bucket's region. Check these in order:
 
 1. **The profile.** `hca-smart-sync config show` shows the saved profile. Pass another with `--profile`.
-2. **The keys.** `aws sts get-caller-identity --profile hca-tracker-upload` prints your AWS user and account number when the keys work. Do not paste that output into a public issue.
+2. **The keys.** Run the check in step 3 of [Getting Started](#getting-started).
 3. **The atlas.** Your keys work only for the atlases that the HCA Atlas Tracker admin created them for.
 4. **The connection.** The same message appears when your computer cannot reach AWS.
 

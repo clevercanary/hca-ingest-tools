@@ -83,6 +83,7 @@ ATLAS_BIONETWORKS = {
     "breast-v1": "breast",
     "development-v1": "development",
     "gdn-v1": "genetic-diversity",
+    "latin-cells-v1": "genetic-diversity",
     "gut-v1": "gut",
     "gut-v2": "gut",
     "heart-v1": "heart",

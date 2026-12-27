@@ -315,7 +315,3 @@ Run the command again without `--force`. `hca-smart-sync` skips each file that i
 ### A file failed to upload, and the command reported success
 
 When one file fails, `hca-smart-sync` prints an error for that file and goes on to the next file. The run still ends with `Sync completed successfully`. Compare the number in `Uploaded N file(s)` with the number of files in the upload plan. When the numbers differ, run the command again without `--force` to upload the files that failed.
-
-### `Sync failed: Failed to upload manifest`
-
-Your files are uploaded. The HCA Atlas Tracker does not use the manifest, so you do not need to run the command again.

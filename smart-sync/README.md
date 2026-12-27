@@ -261,7 +261,7 @@ The HCA Atlas Tracker admin creates your AWS access keys for the atlases you upl
 - upload and read `.h5ad` files directly in `source-datasets/` and `integrated-objects/`
 - upload and read `.json` manifests in `manifests/`
 
-Your keys do not allow an upload to another atlas, an upload of another file type, or an upload into a subfolder. To upload to another atlas, ask the HCA Atlas Tracker admin to add that atlas to your keys.
+Your keys do not allow an upload to another atlas, an upload of a file whose name does not end in `.h5ad` (or in `.json`, in `manifests/`), or an upload into a subfolder. To upload to another atlas, ask the HCA Atlas Tracker admin to add that atlas to your keys.
 
 ## Troubleshooting
 

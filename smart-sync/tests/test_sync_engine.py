@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 import pytest
 
-from hca_smart_sync.config import Config, AWSConfig, S3Config, ManifestConfig
+from hca_smart_sync.config import Config, AWSConfig, S3Config
 from hca_smart_sync.sync_engine import SmartSync
 
 
@@ -23,9 +23,6 @@ class TestSmartSync:
             s3=S3Config(
                 bucket="test-bucket",
                 prefix="test-atlas/source-datasets"
-            ),
-            manifest=ManifestConfig(
-                filename_template="manifest-{timestamp}.json"
             )
         )
     
@@ -429,9 +426,6 @@ class TestSubprocessErrorHandling:
             s3=S3Config(
                 bucket="test-bucket",
                 prefix="test-atlas/source-datasets"
-            ),
-            manifest=ManifestConfig(
-                filename_template="manifest-{timestamp}.json"
             )
         )
     
@@ -578,9 +572,6 @@ class TestTransferAcceleration:
             s3=S3Config(
                 bucket="test-bucket",
                 prefix="test-atlas/source-datasets"
-            ),
-            manifest=ManifestConfig(
-                filename_template="manifest-{timestamp}.json"
             )
         )
     

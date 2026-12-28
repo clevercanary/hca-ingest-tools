@@ -224,7 +224,7 @@ hca-smart-sync --version
 
 ## How an upload works
 
-`hca-smart-sync sync` works in eight steps, and prints a line for each one:
+`hca-smart-sync sync` works in these steps:
 
 1. **Checks that the AWS CLI is installed.**
 2. **Checks your credentials.** The command stops when they cannot list the atlas's folder for the file type, or cannot read the bucket's region.

@@ -41,3 +41,56 @@ jobs:
       - name: Run tests (pytest)
         working-directory: smart-sync
         run: uv run pytest -q
+
+  coverage:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          # diff-cover compares with the base branch, so the job needs the full history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.14"
+          # diff-cover needs Python 3.11 or later: see its marker in smart-sync/pyproject.toml.
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies (with dev)
+        working-directory: smart-sync
+        run: uv sync --locked
+
+      - name: Run tests with coverage (fails below the floor)
+        id: tests
+        working-directory: smart-sync
+        run: make test-cov
+
+      # The two steps below also run when the tests step failed, so that one run reports every result.
+      # They are skipped when the job stopped before the tests step ran.
+      # A push to main has no base branch to compare with, so diff-cover runs on pull requests only.
+      - name: Check coverage of changed lines (diff-cover)
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && github.event_name == 'pull_request' }}
+        working-directory: smart-sync
+        env:
+          BASE: ${{ github.base_ref }}
+        run: make diff-cover BASE="$BASE"
+
+      - name: Write coverage to the job summary
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        working-directory: smart-sync
+        run: |
+          {
+            echo "## smart-sync coverage"
+            echo
+            # --fail-under=0: the tests step has already checked the floor.
+            uv run coverage report --format=markdown --fail-under=0
+            if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+              echo
+              cat diff-cover.md
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

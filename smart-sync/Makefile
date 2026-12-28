@@ -1,7 +1,7 @@
 # HCA Smart-Sync - Development Makefile
 # Convenience commands for smart-sync development
 
-.PHONY: help install test test-cov lint format clean dev cli status build package
+.PHONY: help install test test-cov diff-cover lint format clean dev cli status build package
 
 help: ## Show this help message
 	@echo "HCA Smart-Sync - Development Commands"
@@ -26,10 +26,18 @@ test-all: ## Run tests
 	uv run pytest
 	@echo "✅ Tests completed"
 
-test-cov: ## Run tests with coverage
+test-cov: ## Run tests with coverage (fails below the floor in pyproject.toml)
 	@echo "🧪 Running tests with coverage..."
-	uv run pytest --cov=src --cov-report=term-missing
+	uv run pytest --cov --cov-report=term --cov-report=xml
 	@echo "✅ Tests with coverage completed"
+
+# The branch that diff-cover compares with. CI passes the pull request's base branch.
+BASE ?= main
+
+diff-cover: ## Check coverage of changed lines (needs Python 3.11+; run test-cov first; BASE=<branch>, default main)
+	@echo "🧪 Checking coverage of the lines changed since origin/$(BASE)..."
+	uv run diff-cover coverage.xml --compare-branch origin/$(BASE) --fail-under 80 --format markdown:diff-cover.md
+	@echo "✅ Changed-line coverage check completed"
 
 # Code quality commands
 lint: ## Run linting
@@ -51,7 +59,7 @@ clean: ## Clean build artifacts
 	find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name ".mypy_cache" -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name ".ruff_cache" -exec rm -rf {} + 2>/dev/null || true
-	rm -rf .coverage coverage.xml htmlcov/
+	rm -rf .coverage coverage.xml diff-cover.md htmlcov/
 	rm -rf dist/ build/
 	@echo "✅ Cleanup completed"
 

@@ -40,7 +40,6 @@ lint: ## Run linting
 
 format: ## Format code
 	@echo "🎨 Formatting code..."
-	uv run black src tests
 	uv run ruff check --fix src tests
 	@echo "✅ Formatting completed"
 

@@ -93,6 +93,10 @@ git clone https://github.com/clevercanary/hca-ingest-tools.git
 cd hca-ingest-tools
 ```
 
+Install gitleaks 8.20.0 or newer, which the pre-commit hook requires: `brew install gitleaks` (other platforms: see the [gitleaks install instructions](https://github.com/gitleaks/gitleaks#installing)).
+
+Then install pre-commit once (`brew install pre-commit`) and turn the hook on in each clone with `pre-commit install`.
+
 See [smart-sync readme](/smart-sync/README.md) for additional information.
 
 ### Contributing

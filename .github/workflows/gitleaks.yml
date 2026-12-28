@@ -27,5 +27,6 @@ jobs:
           GIT_CONFIG_VALUE_0: /github/workspace
         with:
           # HEAD limits the scan to the checked-out history, so a branch that is not being merged cannot fail this run.
+          # The -- after it keeps git from reading HEAD as a file name: with a root file named HEAD, git stops and gitleaks passes without scanning.
           # --diff-merges makes git print a merge commit's diff, which it otherwise skips. --verbose names each finding's file, rule and commit.
-          args: git --no-banner --redact --verbose "--log-opts=--full-history --diff-merges=first-parent HEAD" .
+          args: git --no-banner --redact --verbose "--log-opts=--full-history --diff-merges=first-parent HEAD --" .

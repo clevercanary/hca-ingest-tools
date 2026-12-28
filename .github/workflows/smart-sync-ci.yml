@@ -3,13 +3,11 @@ name: smart-sync CI
 on:
   pull_request:
     branches: [ main ]
-    paths:
-      - "smart-sync/**"
-      - ".github/workflows/**"
   push:
     branches: [ main ]
-    paths:
-      - "smart-sync/**"
+
+permissions:
+  contents: read
 
 jobs:
   lint-and-test:
@@ -22,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Set up uv and Python ${{ matrix.python-version }}
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2

@@ -1,0 +1,32 @@
+name: gitleaks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          # Full history, so a secret committed and then removed still fails the scan.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks
+        # The gitleaks v8.30.1 image, pinned by digest. Bump the tag and digest together.
+        uses: docker://zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+        env:
+          # The runner sets HOME=/github/home, so git never reads the image's safe.directory setting in /root/.gitconfig.
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: safe.directory
+          GIT_CONFIG_VALUE_0: /github/workspace
+        with:
+          # HEAD limits the scan to the checked-out history, so a branch that is not being merged cannot fail this run.
+          # The -- after it keeps git from reading HEAD as a file name: with a root file named HEAD, git stops and gitleaks passes without scanning.
+          # --diff-merges makes git print a merge commit's diff, which it otherwise skips. --verbose names each finding's file, rule and commit.
+          args: git --no-banner --redact --verbose "--log-opts=--full-history --diff-merges=first-parent HEAD --" .

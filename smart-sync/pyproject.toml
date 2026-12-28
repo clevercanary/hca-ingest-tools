@@ -62,7 +62,7 @@ branch = true
 source = ["src/hca_smart_sync"]
 
 [tool.coverage.report]
-fail_under = 71
+fail_under = 72
 
 [tool.mypy]
 python_version = "3.10"

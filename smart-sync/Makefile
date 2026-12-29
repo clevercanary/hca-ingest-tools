@@ -34,7 +34,7 @@ test-cov: ## Run tests with coverage (fails below the floor in pyproject.toml)
 # The branch that diff-cover compares with. CI passes the pull request's base branch.
 BASE ?= main
 
-diff-cover: ## Check coverage of changed lines (needs Python 3.11+; run test-cov first; BASE=<branch>, default main)
+diff-cover: ## Check coverage of changed lines (needs Python 3.11+; run test-cov first, and `git add` new files; BASE=<branch>, default main)
 	@echo "🧪 Checking coverage of the lines changed since origin/$(BASE)..."
 	uv run diff-cover coverage.xml --compare-branch origin/$(BASE) --fail-under 80 --format markdown:diff-cover.md
 	@echo "✅ Changed-line coverage check completed"

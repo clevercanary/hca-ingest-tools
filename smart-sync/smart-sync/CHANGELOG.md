@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.4.1](https://github.com/clevercanary/hca-ingest-tools/compare/hca-smart-sync-v0.4.0...hca-smart-sync-v0.4.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **smart-sync:** add `latin-cells-v1` to the atlas map, under `genetic-diversity` ([#77](https://github.com/clevercanary/hca-ingest-tools/issues/77)) ([9bca461](https://github.com/clevercanary/hca-ingest-tools/commit/9bca461a9955e04dba3deccecf29ee6adb2960d6))
+
+
+### Documentation
+
+* **smart-sync:** make `smart-sync/README.md` the one user document, with install, upgrade, commands and troubleshooting ([#80](https://github.com/clevercanary/hca-ingest-tools/issues/80)) ([ddcd41d](https://github.com/clevercanary/hca-ingest-tools/commit/ddcd41d3a44cac39eabed4327526cae71de2c0d1))
+* **smart-sync:** remove the step count from "How an upload works" in the README ([#88](https://github.com/clevercanary/hca-ingest-tools/issues/88)) ([2bda623](https://github.com/clevercanary/hca-ingest-tools/commit/2bda623d7f98e07f75d1bd16efcd690f22cf8173))
+
+
+### Code Refactoring
+
+* **smart-sync:** remove the settings and methods that no code uses from the `config` module ([#82](https://github.com/clevercanary/hca-ingest-tools/issues/82)) ([18701b7](https://github.com/clevercanary/hca-ingest-tools/commit/18701b71c72662dc62d9837cf15e2559ecd38055))
+
+
+### Build System
+
+* **smart-sync:** migrate from Poetry to uv ([#67](https://github.com/clevercanary/hca-ingest-tools/issues/67)) ([855bd4e](https://github.com/clevercanary/hca-ingest-tools/commit/855bd4eb3644e91b13f5885e5f51120063683e47))
+* **smart-sync:** remove Black, `pytest-asyncio` and `pytest-xdist`, which nothing uses ([#86](https://github.com/clevercanary/hca-ingest-tools/issues/86)) ([66fce10](https://github.com/clevercanary/hca-ingest-tools/commit/66fce10241d86a6a7d9061bd0cdd3db79fe46b86))
+
+
+### Continuous Integration
+
+* measure `smart-sync` test coverage with a floor, and check changed lines with diff-cover ([#99](https://github.com/clevercanary/hca-ingest-tools/issues/99)) ([be92dba](https://github.com/clevercanary/hca-ingest-tools/commit/be92dba306114ec4105f68f57202c25bf6e5a1f9))
+
 ## [0.4.0](https://github.com/clevercanary/hca-ingest-tools/compare/hca-smart-sync-v0.3.0...hca-smart-sync-v0.4.0) (2025-12-01)
 
 

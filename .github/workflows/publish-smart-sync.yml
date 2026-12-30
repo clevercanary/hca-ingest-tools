@@ -1,9 +1,7 @@
 name: publish-smart-sync
 
 on:
-  release:
-    types: [published]
-  workflow_dispatch:
+  workflow_dispatch: # release-please.yml starts this after each release
 
 permissions:
   id-token: write   # Required for PyPI Trusted Publishing (OIDC)
@@ -11,7 +9,6 @@ permissions:
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'hca-smart-sync-v')
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -20,6 +17,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0 # the release tag and main's history
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -27,6 +26,14 @@ jobs:
           version: "0.13.14"
           python-version: '3.11'
           enable-cache: false
+
+      # main can be ahead of the release, and a tag that is not on main was never reviewed.
+      - name: Check out the release tag
+        working-directory: smart-sync
+        run: |
+          tag="refs/tags/hca-smart-sync-v$(uv version --short)"
+          git merge-base --is-ancestor "$tag" HEAD || { echo "::error::$tag is missing or not on main"; exit 1; }
+          git checkout --detach "$tag"
 
       - name: Build package
         working-directory: smart-sync
